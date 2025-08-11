@@ -226,4 +226,43 @@ class AdminController extends Controller
 
         return redirect()->back()->with('success', '報表已否決');
     }
+
+    // User Impersonation
+    public function impersonateUser(User $user): RedirectResponse
+    {
+        if (!auth()->user()->hasRole('admin')) {
+            abort(403, '無權限執行此操作');
+        }
+
+        // Store the original admin user ID in session
+        session(['impersonating' => true, 'original_user' => auth()->id()]);
+        
+        // Login as the target user
+        auth()->login($user);
+
+        return redirect()->route('home')->with('success', "已切換為使用者: {$user->name}");
+    }
+
+    public function stopImpersonation(): RedirectResponse
+    {
+        if (!session('impersonating') || !session('original_user')) {
+            return redirect()->route('home');
+        }
+
+        // Get the original admin user
+        $originalUser = User::find(session('original_user'));
+        
+        if (!$originalUser) {
+            session()->forget(['impersonating', 'original_user']);
+            return redirect()->route('login');
+        }
+
+        // Clear impersonation session data
+        session()->forget(['impersonating', 'original_user']);
+        
+        // Login back as admin
+        auth()->login($originalUser);
+
+        return redirect()->route('admin.users')->with('success', '已返回管理員身分');
+    }
 }

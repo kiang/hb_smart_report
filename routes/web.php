@@ -38,6 +38,14 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/reports/{report}', [AdminController::class, 'showReport'])->name('reports.show');
     Route::post('/reports/{report}/approve', [AdminController::class, 'approveReport'])->name('reports.approve');
     Route::post('/reports/{report}/reject', [AdminController::class, 'rejectReport'])->name('reports.reject');
+    
+    // User Impersonation
+    Route::post('/impersonate/{user}', [AdminController::class, 'impersonateUser'])->name('impersonate');
+});
+
+// Stop impersonation route (accessible to all authenticated users)
+Route::middleware(['auth'])->group(function () {
+    Route::post('/stop-impersonation', [AdminController::class, 'stopImpersonation'])->name('stop-impersonation');
 });
 
 // Manager routes with role middleware

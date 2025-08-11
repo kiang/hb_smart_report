@@ -45,6 +45,12 @@
                                         <td>{{ $user->created_at->format('Y-m-d H:i') }}</td>
                                         <td>
                                             <a href="{{ route('admin.users.edit', $user) }}" class="btn btn-sm btn-warning">編輯</a>
+                                            @if($user->id !== auth()->id())
+                                                <form action="{{ route('admin.impersonate', $user) }}" method="POST" class="d-inline">
+                                                    @csrf
+                                                    <button type="submit" class="btn btn-sm btn-info" onclick="return confirm('確定要切換為此使用者嗎？')">切換</button>
+                                                </form>
+                                            @endif
                                             <form action="{{ route('admin.users.delete', $user) }}" method="POST" class="d-inline">
                                                 @csrf
                                                 @method('DELETE')

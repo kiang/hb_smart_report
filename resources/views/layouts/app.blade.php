@@ -51,6 +51,18 @@
 
                     <!-- Right Side Of Navbar -->
                     <ul class="navbar-nav ms-auto">
+                        <!-- Impersonation Banner -->
+                        @if(session('impersonating'))
+                            <li class="nav-item">
+                                <form action="{{ route('stop-impersonation') }}" method="POST" class="d-inline">
+                                    @csrf
+                                    <button type="submit" class="btn btn-outline-warning btn-sm me-2">
+                                        <i class="fas fa-user-secret"></i> 返回管理員
+                                    </button>
+                                </form>
+                            </li>
+                        @endif
+                        
                         <!-- Authentication Links -->
                         @guest
                             @if (Route::has('login'))
