@@ -60,6 +60,7 @@
                                         </td>
                                         <td>{{ $reportType->created_at->format('Y-m-d H:i') }}</td>
                                         <td>
+                                            <a href="{{ route('admin.report-types.dashboard', $reportType) }}" class="btn btn-sm btn-info">儀表板</a>
                                             <a href="{{ route('admin.report-types.edit', $reportType) }}" class="btn btn-sm btn-warning">編輯</a>
                                             <form action="{{ route('admin.report-types.delete', $reportType) }}" method="POST" class="d-inline">
                                                 @csrf

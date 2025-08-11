@@ -265,4 +265,52 @@ class AdminController extends Controller
 
         return redirect()->route('admin.users')->with('success', '已返回管理員身分');
     }
+
+    // Report Type Dashboard
+    public function reportTypeDashboard(ReportType $reportType): View
+    {
+        // Get all departments that can submit this report
+        $targetDepartmentIds = $reportType->target_departments ?? [];
+        
+        if (empty($targetDepartmentIds)) {
+            // No departments can submit this report
+            $departments = collect();
+        } else {
+            // Get departments with their submission status
+            $departments = Department::whereIn('id', $targetDepartmentIds)
+                ->withCount(['users as users_count'])
+                ->get()
+                ->map(function ($dept) use ($reportType) {
+                    // Get latest submission for this department
+                    $latestReport = Report::where('report_type_id', $reportType->id)
+                        ->where('department_id', $dept->id)
+                        ->latest('created_at')
+                        ->first();
+                    
+                    // Count total submissions
+                    $totalSubmissions = Report::where('report_type_id', $reportType->id)
+                        ->where('department_id', $dept->id)
+                        ->count();
+
+                    // Count by status
+                    $statusCounts = Report::where('report_type_id', $reportType->id)
+                        ->where('department_id', $dept->id)
+                        ->selectRaw('status, COUNT(*) as count')
+                        ->groupBy('status')
+                        ->pluck('count', 'status')
+                        ->toArray();
+
+                    $dept->latest_report = $latestReport;
+                    $dept->total_submissions = $totalSubmissions;
+                    $dept->pending_count = $statusCounts['pending'] ?? 0;
+                    $dept->approved_count = $statusCounts['approved'] ?? 0;
+                    $dept->rejected_count = $statusCounts['rejected'] ?? 0;
+                    $dept->has_submitted = $totalSubmissions > 0;
+                    
+                    return $dept;
+                });
+        }
+
+        return view('admin.report-type-dashboard', compact('reportType', 'departments'));
+    }
 }

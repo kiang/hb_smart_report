@@ -59,9 +59,9 @@
                         <div class="mb-3">
                             <label for="file" class="form-label">上傳檔案 <span class="text-danger">*</span></label>
                             <input id="file" type="file" class="form-control @error('file') is-invalid @enderror" 
-                                   name="file" required accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip,.rar">
+                                   name="file" required accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip,.rar,.png">
                             <small class="form-text text-muted">
-                                支援格式：PDF, Word, Excel, PowerPoint, ZIP, RAR<br>
+                                支援格式：PDF, Word, Excel, PowerPoint, ZIP, RAR, PNG<br>
                                 檔案大小限制：10MB
                             </small>
                             @error('file')
@@ -109,12 +109,30 @@
 document.addEventListener('DOMContentLoaded', function() {
     const fileInput = document.getElementById('file');
     const maxSize = 10 * 1024 * 1024; // 10MB in bytes
+    const allowedExtensions = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'zip', 'rar', 'png'];
 
     fileInput.addEventListener('change', function() {
-        if (this.files[0] && this.files[0].size > maxSize) {
+        const file = this.files[0];
+        if (!file) return;
+
+        // Check file size
+        if (file.size > maxSize) {
             alert('檔案大小不可超過 10MB');
             this.value = '';
+            return;
         }
+
+        // Check file extension
+        const fileName = file.name.toLowerCase();
+        const fileExtension = fileName.split('.').pop();
+        
+        if (!allowedExtensions.includes(fileExtension)) {
+            alert('不支援的檔案格式。僅支援：PDF, Word (.doc/.docx), Excel (.xls/.xlsx), PowerPoint (.ppt/.pptx), ZIP, RAR, PNG');
+            this.value = '';
+            return;
+        }
+
+        console.log('檔案驗證通過:', file.name);
     });
 });
 </script>

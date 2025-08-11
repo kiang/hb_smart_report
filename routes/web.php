@@ -39,6 +39,9 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('/reports/{report}/approve', [AdminController::class, 'approveReport'])->name('reports.approve');
     Route::post('/reports/{report}/reject', [AdminController::class, 'rejectReport'])->name('reports.reject');
     
+    // Report Type Dashboard
+    Route::get('/report-types/{reportType}/dashboard', [AdminController::class, 'reportTypeDashboard'])->name('report-types.dashboard');
+    
     // User Impersonation
     Route::post('/impersonate/{user}', [AdminController::class, 'impersonateUser'])->name('impersonate');
 });

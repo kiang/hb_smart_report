@@ -28,12 +28,9 @@ class ReportController extends Controller
             return view('reports.index', ['reportTypes' => collect()]);
         }
 
-        // Get active report types that target this department or all departments
+        // Get active report types that specifically target this department
         $reportTypes = ReportType::where('is_active', true)
-            ->where(function ($query) use ($user) {
-                $query->whereNull('target_departments')
-                      ->orWhereJsonContains('target_departments', $user->department_id);
-            })
+            ->whereJsonContains('target_departments', $user->department_id)
             ->orderBy('name')
             ->paginate(15);
 
@@ -70,11 +67,48 @@ class ReportController extends Controller
             'title' => 'required|string|max:255',
             'description' => 'nullable|string|max:1000',
             'report_date' => 'required|date',
-            'file' => 'required|file|max:10240', // 10MB max
+            'file' => [
+                'required',
+                'file',
+                'max:10240', // 10MB max
+                'mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,zip,rar,png',
+                'extensions:pdf,doc,docx,xls,xlsx,ppt,pptx,zip,rar,png'
+            ],
         ]);
 
-        // Store the uploaded file
+        // Additional security check for file extension and MIME type
         $file = $request->file('file');
+        $allowedExtensions = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'zip', 'rar', 'png'];
+        $allowedMimeTypes = [
+            'application/pdf',
+            'application/msword',
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            'application/vnd.ms-excel',
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'application/vnd.ms-powerpoint',
+            'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+            'application/zip',
+            'application/x-rar-compressed',
+            'application/x-rar',
+            'image/png',
+        ];
+
+        $fileExtension = strtolower($file->getClientOriginalExtension());
+        $fileMimeType = $file->getMimeType();
+
+        if (!in_array($fileExtension, $allowedExtensions)) {
+            return redirect()->back()
+                ->withErrors(['file' => '不支援的檔案格式。僅支援：PDF, Word, Excel, PowerPoint, ZIP, RAR, PNG'])
+                ->withInput();
+        }
+
+        if (!in_array($fileMimeType, $allowedMimeTypes)) {
+            return redirect()->back()
+                ->withErrors(['file' => '檔案類型不符。請確保檔案未被修改。'])
+                ->withInput();
+        }
+
+        // Store the uploaded file
         $filename = time() . '_' . $file->getClientOriginalName();
         $filePath = $file->storeAs('reports', $filename, 'local');
 
@@ -152,9 +186,9 @@ class ReportController extends Controller
             return false;
         }
 
-        // If target_departments is null, all departments can submit
-        if (is_null($reportType->target_departments)) {
-            return true;
+        // Only allow if user's department is specifically targeted
+        if (is_null($reportType->target_departments) || empty($reportType->target_departments)) {
+            return false;
         }
 
         // Check if user's department is in target departments
