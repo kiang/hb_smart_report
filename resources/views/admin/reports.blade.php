@@ -35,7 +35,11 @@
                                 @forelse ($reports as $report)
                                     <tr>
                                         <td>{{ $report->id }}</td>
-                                        <td>{{ $report->reportType->name }}</td>
+                                        <td>
+                                            <a href="{{ route('admin.report-types.dashboard', $report->reportType) }}" class="text-decoration-none">
+                                                {{ $report->reportType->name }}
+                                            </a>
+                                        </td>
                                         <td>{{ $report->title }}</td>
                                         <td>{{ $report->user->name }}</td>
                                         <td>{{ $report->department->name }}</td>
