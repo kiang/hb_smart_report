@@ -58,6 +58,11 @@ class User extends Authenticatable
             return $this->roles->contains('name', $role);
         }
 
+        // Convert array to collection if needed
+        if (is_array($role)) {
+            $role = collect($role);
+        }
+
         return !! $role->intersect($this->roles)->count();
     }
 
