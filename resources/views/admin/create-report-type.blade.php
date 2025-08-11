@@ -57,11 +57,15 @@
                         <div class="mb-3">
                             <label class="form-label">目標部門</label>
                             <small class="form-text text-muted">留空表示所有部門都需填報</small>
+                            <div class="mb-2">
+                                <button type="button" class="btn btn-sm btn-outline-primary" id="selectAllDepts">全選</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" id="deselectAllDepts">全不選</button>
+                            </div>
                             <div class="row mt-2">
                                 @foreach($departments as $department)
                                     <div class="col-md-6">
                                         <div class="form-check">
-                                            <input class="form-check-input" type="checkbox" name="target_departments[]" 
+                                            <input class="form-check-input dept-checkbox" type="checkbox" name="target_departments[]" 
                                                    value="{{ $department->id }}" id="dept_{{ $department->id }}"
                                                    {{ in_array($department->id, old('target_departments', [])) ? 'checked' : '' }}>
                                             <label class="form-check-label" for="dept_{{ $department->id }}">
@@ -136,4 +140,20 @@
         </div>
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const selectAllBtn = document.getElementById('selectAllDepts');
+    const deselectAllBtn = document.getElementById('deselectAllDepts');
+    const checkboxes = document.querySelectorAll('.dept-checkbox');
+
+    selectAllBtn.addEventListener('click', function() {
+        checkboxes.forEach(checkbox => checkbox.checked = true);
+    });
+
+    deselectAllBtn.addEventListener('click', function() {
+        checkboxes.forEach(checkbox => checkbox.checked = false);
+    });
+});
+</script>
 @endsection
