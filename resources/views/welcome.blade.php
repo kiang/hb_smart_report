@@ -8,17 +8,17 @@
                 <div class="card-header">{{ config('app.name', 'Laravel') }}</div>
 
                 <div class="card-body">
-                    <h1 class="h4 mb-3">Welcome to {{ config('app.name', 'Laravel') }}</h1>
+                    <h1 class="h4 mb-3">歡迎使用 {{ config('app.name', 'Laravel') }}</h1>
                     
                     @if (Route::has('login'))
                         <div class="text-center">
                             @auth
-                                <a href="{{ url('/home') }}" class="btn btn-primary">Dashboard</a>
+                                <a href="{{ url('/home') }}" class="btn btn-primary">儀表板</a>
                             @else
-                                <a href="{{ route('login') }}" class="btn btn-primary me-2">Log in</a>
+                                <a href="{{ route('login') }}" class="btn btn-primary me-2">登入</a>
 
                                 @if (Route::has('register'))
-                                    <a href="{{ route('register') }}" class="btn btn-secondary">Register</a>
+                                    <a href="{{ route('register') }}" class="btn btn-secondary">註冊</a>
                                 @endif
                             @endauth
                         </div>
