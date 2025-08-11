@@ -1,0 +1,38 @@
+<?php
+
+use App\Http\Controllers\AdminController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', function () {
+    return view('welcome');
+});
+
+Auth::routes();
+
+Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
+
+// Admin routes with role middleware
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
+    Route::get('/users', [AdminController::class, 'users'])->name('users');
+    Route::get('/users/create', [AdminController::class, 'createUser'])->name('users.create');
+    Route::delete('/users/{user}', [AdminController::class, 'deleteUser'])->name('users.delete');
+});
+
+// Manager routes with role middleware
+Route::middleware(['auth', 'role:manager,admin'])->prefix('manager')->name('manager.')->group(function () {
+    Route::get('/dashboard', function () {
+        return view('manager.dashboard');
+    })->name('dashboard');
+});
+
+// Routes with permission middleware
+Route::middleware(['auth'])->group(function () {
+    Route::get('/users', function () {
+        return view('users.index');
+    })->middleware('permission:users.read');
+    
+    Route::post('/users', function () {
+        // Create user logic
+    })->middleware('permission:users.create');
+});
