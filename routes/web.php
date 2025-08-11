@@ -24,6 +24,20 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     
     // Department management routes
     Route::resource('departments', DepartmentController::class);
+    
+    // Report Type management routes
+    Route::get('/report-types', [AdminController::class, 'reportTypes'])->name('report-types');
+    Route::get('/report-types/create', [AdminController::class, 'createReportType'])->name('report-types.create');
+    Route::post('/report-types', [AdminController::class, 'storeReportType'])->name('report-types.store');
+    Route::get('/report-types/{reportType}/edit', [AdminController::class, 'editReportType'])->name('report-types.edit');
+    Route::put('/report-types/{reportType}', [AdminController::class, 'updateReportType'])->name('report-types.update');
+    Route::delete('/report-types/{reportType}', [AdminController::class, 'deleteReportType'])->name('report-types.delete');
+    
+    // Report management routes
+    Route::get('/reports', [AdminController::class, 'reports'])->name('reports');
+    Route::get('/reports/{report}', [AdminController::class, 'showReport'])->name('reports.show');
+    Route::post('/reports/{report}/approve', [AdminController::class, 'approveReport'])->name('reports.approve');
+    Route::post('/reports/{report}/reject', [AdminController::class, 'rejectReport'])->name('reports.reject');
 });
 
 // Manager routes with role middleware

@@ -40,6 +40,9 @@
                                         <a class="dropdown-item" href="{{ route('admin.dashboard') }}">管理面板</a>
                                         <a class="dropdown-item" href="{{ route('admin.users') }}">使用者管理</a>
                                         <a class="dropdown-item" href="{{ route('admin.departments.index') }}">部門管理</a>
+                                        <div class="dropdown-divider"></div>
+                                        <a class="dropdown-item" href="{{ route('admin.report-types') }}">報表類型管理</a>
+                                        <a class="dropdown-item" href="{{ route('admin.reports') }}">報表審核</a>
                                     </div>
                                 </li>
                             @endif

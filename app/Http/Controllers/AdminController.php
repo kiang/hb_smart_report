@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Department;
+use App\Models\Report;
+use App\Models\ReportType;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -97,5 +99,131 @@ class AdminController extends Controller
     {
         $user->delete();
         return redirect()->route('admin.users')->with('success', '使用者刪除成功');
+    }
+
+    // Report Type Management
+    public function reportTypes(): View
+    {
+        $reportTypes = ReportType::orderBy('name')->paginate(15);
+        return view('admin.report-types', compact('reportTypes'));
+    }
+
+    public function createReportType(): View
+    {
+        $departments = Department::orderBy('name')->get();
+        return view('admin.create-report-type', compact('departments'));
+    }
+
+    public function storeReportType(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'description' => 'nullable|string',
+            'frequency' => 'required|in:yearly,half_yearly,seasonal,bi_monthly,monthly,weekly,irregular',
+            'target_departments' => 'array',
+            'target_departments.*' => 'exists:departments,id',
+            'start_date' => 'nullable|date',
+            'end_date' => 'nullable|date|after:start_date',
+            'instructions' => 'nullable|string',
+            'is_active' => 'boolean',
+        ]);
+
+        ReportType::create([
+            'name' => $request->name,
+            'description' => $request->description,
+            'frequency' => $request->frequency,
+            'target_departments' => $request->target_departments,
+            'start_date' => $request->start_date,
+            'end_date' => $request->end_date,
+            'instructions' => $request->instructions,
+            'is_active' => $request->boolean('is_active', true),
+        ]);
+
+        return redirect()->route('admin.report-types')->with('success', '報表類型新增成功');
+    }
+
+    public function editReportType(ReportType $reportType): View
+    {
+        $departments = Department::orderBy('name')->get();
+        return view('admin.edit-report-type', compact('reportType', 'departments'));
+    }
+
+    public function updateReportType(Request $request, ReportType $reportType): RedirectResponse
+    {
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'description' => 'nullable|string',
+            'frequency' => 'required|in:yearly,half_yearly,seasonal,bi_monthly,monthly,weekly,irregular',
+            'target_departments' => 'array',
+            'target_departments.*' => 'exists:departments,id',
+            'start_date' => 'nullable|date',
+            'end_date' => 'nullable|date|after:start_date',
+            'instructions' => 'nullable|string',
+            'is_active' => 'boolean',
+        ]);
+
+        $reportType->update([
+            'name' => $request->name,
+            'description' => $request->description,
+            'frequency' => $request->frequency,
+            'target_departments' => $request->target_departments,
+            'start_date' => $request->start_date,
+            'end_date' => $request->end_date,
+            'instructions' => $request->instructions,
+            'is_active' => $request->boolean('is_active', true),
+        ]);
+
+        return redirect()->route('admin.report-types')->with('success', '報表類型更新成功');
+    }
+
+    public function deleteReportType(ReportType $reportType): RedirectResponse
+    {
+        if ($reportType->reports()->count() > 0) {
+            return redirect()->route('admin.report-types')->with('error', '此報表類型仍有報表資料，無法刪除');
+        }
+
+        $reportType->delete();
+        return redirect()->route('admin.report-types')->with('success', '報表類型刪除成功');
+    }
+
+    // Report Management
+    public function reports(): View
+    {
+        $reports = Report::with(['reportType', 'user', 'department'])
+            ->orderBy('created_at', 'desc')
+            ->paginate(15);
+        return view('admin.reports', compact('reports'));
+    }
+
+    public function showReport(Report $report): View
+    {
+        return view('admin.show-report', compact('report'));
+    }
+
+    public function approveReport(Report $report): RedirectResponse
+    {
+        $report->update([
+            'status' => 'approved',
+            'reviewed_by' => auth()->id(),
+            'reviewed_at' => now(),
+        ]);
+
+        return redirect()->back()->with('success', '報表已核准');
+    }
+
+    public function rejectReport(Request $request, Report $report): RedirectResponse
+    {
+        $request->validate([
+            'review_notes' => 'required|string|max:1000',
+        ]);
+
+        $report->update([
+            'status' => 'rejected',
+            'review_notes' => $request->review_notes,
+            'reviewed_by' => auth()->id(),
+            'reviewed_at' => now(),
+        ]);
+
+        return redirect()->back()->with('success', '報表已否決');
     }
 }
