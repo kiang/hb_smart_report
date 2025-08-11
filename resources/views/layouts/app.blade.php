@@ -46,6 +46,17 @@
                                     </div>
                                 </li>
                             @endif
+                            
+                            <!-- User Report Functions -->
+                            <li class="nav-item dropdown">
+                                <a id="reportDropdown" class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    報表功能
+                                </a>
+                                <div class="dropdown-menu" aria-labelledby="reportDropdown">
+                                    <a class="dropdown-item" href="{{ route('reports.index') }}">可填報報表</a>
+                                    <a class="dropdown-item" href="{{ route('reports.my-reports') }}">我的報表</a>
+                                </div>
+                            </li>
                         @endauth
                     </ul>
 

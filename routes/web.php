@@ -46,6 +46,14 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 // Stop impersonation route (accessible to all authenticated users)
 Route::middleware(['auth'])->group(function () {
     Route::post('/stop-impersonation', [AdminController::class, 'stopImpersonation'])->name('stop-impersonation');
+    
+    // User report routes
+    Route::get('/reports', [App\Http\Controllers\ReportController::class, 'index'])->name('reports.index');
+    Route::get('/reports/create/{reportType}', [App\Http\Controllers\ReportController::class, 'create'])->name('reports.create');
+    Route::post('/reports/store/{reportType}', [App\Http\Controllers\ReportController::class, 'store'])->name('reports.store');
+    Route::get('/my-reports', [App\Http\Controllers\ReportController::class, 'myReports'])->name('reports.my-reports');
+    Route::get('/reports/{report}/show', [App\Http\Controllers\ReportController::class, 'show'])->name('reports.show');
+    Route::get('/reports/{report}/download', [App\Http\Controllers\ReportController::class, 'download'])->name('reports.download');
 });
 
 // Manager routes with role middleware
